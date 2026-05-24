@@ -1,0 +1,9 @@
+backend/.env
+backend/vendor/
+backend/node_modules/
+backend/storage/*.key
+backend/public/storage
+backend/database/*.sqlite
+__pycache__/
+*.pyc
+.DS_Store

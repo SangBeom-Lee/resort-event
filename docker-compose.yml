@@ -1,0 +1,64 @@
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./backend:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app
+
+  app:
+    build:
+      context: ./docker/php
+    volumes:
+      - ./backend:/var/www/html
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:8080
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: resort_bingo
+      DB_USERNAME: resort
+      DB_PASSWORD: resort
+      ANALYZER_URL: http://analyzer:8000
+      SESSION_DRIVER: database
+      FILESYSTEM_DISK: public
+    depends_on:
+      db:
+        condition: service_healthy
+      analyzer:
+        condition: service_started
+
+  db:
+    image: mysql:8.4
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_DATABASE: resort_bingo
+      MYSQL_USER: resort
+      MYSQL_PASSWORD: resort
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  analyzer:
+    build:
+      context: ./analyzer
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./analyzer:/app
+    environment:
+      PROGRAMS_FILE: /app/programs.json
+
+volumes:
+  db_data:

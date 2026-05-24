@@ -1,0 +1,11 @@
+[
+  {"id": 1, "name": "모닝 요가", "keywords": ["요가", "모닝", "yoga", "morning"]},
+  {"id": 2, "name": "워터 에어로빅", "keywords": ["워터", "에어로빅", "수영", "aerobic"]},
+  {"id": 3, "name": "쿠킹 클래스", "keywords": ["쿠킹", "요리", "cooking", "클래스"]},
+  {"id": 4, "name": "와인 테이스팅", "keywords": ["와인", "테이스팅", "wine"]},
+  {"id": 5, "name": "라이브 공연", "keywords": ["라이브", "공연", "밴드", "live"]},
+  {"id": 6, "name": "해변 러닝", "keywords": ["해변", "러닝", "조깅", "running"]},
+  {"id": 7, "name": "명상 워크숍", "keywords": ["명상", "마음챙김", "meditation"]},
+  {"id": 8, "name": "키즈 놀이터", "keywords": ["키즈", "어린이", "놀이", "kids"]},
+  {"id": 9, "name": "선셋 파티", "keywords": ["선셋", "파티", "sunset", "party"]}
+]

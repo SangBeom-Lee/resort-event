@@ -42,8 +42,6 @@ return new class extends Migration
             $table->decimal('confidence', 4, 2)->default(0);
             $table->timestamp('verified_at')->nullable();
             $table->timestamps();
-
-            $table->unique(['member_id', 'program_id']);
         });
 
         Schema::create('bingo_cells', function (Blueprint $table) {

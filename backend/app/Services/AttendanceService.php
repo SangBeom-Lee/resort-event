@@ -42,17 +42,13 @@ class AttendanceService
                     continue;
                 }
 
-                AttendanceRecord::query()->updateOrCreate(
-                    [
-                        'member_id' => $member->id,
-                        'program_id' => $program->id,
-                    ],
-                    [
-                        'capture_id' => $capture->id,
-                        'confidence' => $item['confidence'] ?? 0,
-                        'verified_at' => now(),
-                    ],
-                );
+                AttendanceRecord::query()->create([
+                    'member_id' => $member->id,
+                    'program_id' => $program->id,
+                    'capture_id' => $capture->id,
+                    'confidence' => $item['confidence'] ?? 0,
+                    'verified_at' => now(),
+                ]);
 
                 $matched[] = [
                     'program_id' => $program->id,

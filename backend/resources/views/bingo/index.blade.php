@@ -6,7 +6,7 @@
 <style>
     .bingo-grid {
         display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         grid-auto-flow: row;
         gap: 8px;
         margin-top: 16px;
@@ -14,7 +14,7 @@
     }
     @media (max-width: 640px) {
         .bingo-grid {
-            grid-template-columns: repeat(5, 1fr);
+            grid-template-columns: repeat(3, 1fr);
             gap: 4px;
         }
         .bingo-cell {
@@ -40,7 +40,7 @@
         border-color: var(--success);
         box-shadow: 0 0 0 1px #4ade80 inset;
     }
-    .bingo-cell.free { background: #312e81; }
+    .bingo-cell.free { background: #312e81; font-weight: 700; font-size: 1rem; }
     .stats {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -88,7 +88,7 @@
 @endif
 
 <div class="card">
-    <h2 style="margin-top:0;">5×5 출석 빙고</h2>
+    <h2 style="margin-top:0;">3×3 출석 빙고</h2>
     <p class="muted">프로그램 화면 캡처를 업로드하면 Python OCR이 분석하고, 조건이 맞으면 칸이 자동으로 채워집니다.</p>
 
     @php
@@ -99,7 +99,7 @@
     <div class="stats">
         <div class="stat">
             <span class="muted">완료 칸</span>
-            <strong>{{ $completed }} / 25</strong>
+            <strong>{{ $completed }} / 9</strong>
         </div>
         <div class="stat">
             <span class="muted">빙고 라인</span>
@@ -123,7 +123,7 @@
         <p class="muted" style="margin-top:16px;">출석 인정 프로그램</p>
         <div class="programs">
             @foreach ($bingo['attended_programs'] as $program)
-                <span class="tag">{{ $program['name'] }} ({{ number_format($program['confidence'] * 100) }}%)</span>
+                <span class="tag">{{ $program['name'] }} {{ $program['count'] ?? 1 }}회</span>
             @endforeach
         </div>
     @endif

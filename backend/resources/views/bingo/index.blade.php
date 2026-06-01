@@ -89,7 +89,7 @@
 
 <div class="card">
     <h2 style="margin-top:0;">3×3 출석 빙고</h2>
-    <p class="muted">프로그램 화면 캡처를 업로드하면 Python OCR이 분석하고, 조건이 맞으면 칸이 자동으로 채워집니다.</p>
+        <p class="muted">출석 완료된 <strong>스케줄 상세</strong> 화면을 올려 주세요. <strong>출석</strong> 글자, <strong>예약 날짜</strong>, <strong>수업장소</strong>(예: 콤비리포머룸)로 인정합니다. 수업명(필라테스)은 사용하지 않습니다.</p>
 
     @php
         $completed = collect($bingo['cells'])->where('completed', true)->count();
@@ -148,6 +148,9 @@
                 #{{ $capture->id }} · {{ $capture->status }}
                 @if ($capture->analyzed_at)
                     · {{ $capture->analyzed_at->format('m/d H:i') }}
+                @endif
+                @if ($capture->raw_text)
+                    <br><span style="font-size:0.8rem;">{{ \Illuminate\Support\Str::limit($capture->raw_text, 120) }}</span>
                 @endif
             </li>
         @endforeach

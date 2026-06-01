@@ -1,6 +1,27 @@
 [
-  {"id": 1, "name": "요가", "keywords": ["요가", "yoga"]},
-  {"id": 2, "name": "필라테스", "keywords": ["필라테스", "pilates"]},
-  {"id": 3, "name": "리포머", "keywords": ["리포머", "reformer"]},
-  {"id": 4, "name": "배럴", "keywords": ["배럴", "barrel"]}
+  {
+    "slug": "yoga",
+    "name": "요가",
+    "room_keywords": ["요가룸", "요가 룸", "yoga"]
+  },
+  {
+    "slug": "pilates",
+    "name": "필라테스",
+    "room_keywords": ["필라테스룸", "필라테스 룸", "매트룸"]
+  },
+  {
+    "slug": "reformer",
+    "name": "리포머",
+    "room_keywords": ["콤비리포머", "콤비리포머룸", "콤비리포머롬", "리포머룸", "리포머 룸", "combi"]
+  },
+  {
+    "slug": "barrel",
+    "name": "바렐",
+    "room_keywords": ["바렐룸", "배럴", "barrel"]
+  },
+  {
+    "slug": "chair",
+    "name": "체어",
+    "room_keywords": ["체어룸", "체어 룸", "chair"]
+  }
 ]

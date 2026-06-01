@@ -44,9 +44,16 @@ class BingoController extends Controller
         }
 
         $matchedNames = collect($result['matched_programs'])->pluck('name')->join(', ');
-        $message = $matchedNames
-            ? "인식된 프로그램: {$matchedNames}"
-            : '프로그램을 인식하지 못했습니다. 화면에 프로그램명이 잘 보이도록 다시 촬영해 주세요.';
+        $sessionDate = $result['session_date'] ?? null;
+        $roomText = $result['room_text'] ?? null;
+
+        $message = "출석 인정 · {$matchedNames}";
+        if ($sessionDate) {
+            $message .= " · 날짜 {$sessionDate}";
+        }
+        if ($roomText) {
+            $message .= " · 장소 {$roomText}";
+        }
 
         if (! empty($result['bingo']['newly_completed'])) {
             $message .= ' · 새로 완료: '.implode(', ', $result['bingo']['newly_completed']);

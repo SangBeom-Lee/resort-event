@@ -13,10 +13,11 @@ class ResortBingoSeeder extends Seeder
     public function run(): void
     {
         $programs = [
-            ['slug' => 'yoga', 'name' => '요가', 'category' => 'fitness', 'keywords' => ['요가', 'yoga']],
-            ['slug' => 'pilates', 'name' => '필라테스', 'category' => 'fitness', 'keywords' => ['필라테스', 'pilates']],
-            ['slug' => 'reformer', 'name' => '리포머', 'category' => 'fitness', 'keywords' => ['리포머', 'reformer']],
-            ['slug' => 'barrel', 'name' => '배럴', 'category' => 'fitness', 'keywords' => ['배럴', 'barrel']],
+            ['slug' => 'yoga', 'name' => '요가', 'category' => 'fitness', 'keywords' => ['요가룸', '요가']],
+            ['slug' => 'pilates', 'name' => '필라테스', 'category' => 'fitness', 'keywords' => ['필라테스룸', '매트룸']],
+            ['slug' => 'reformer', 'name' => '리포머', 'category' => 'fitness', 'keywords' => ['콤비리포머', '리포머룸']],
+            ['slug' => 'barrel', 'name' => '바렐', 'category' => 'fitness', 'keywords' => ['바렐룸', '바렐']],
+            ['slug' => 'chair', 'name' => '체어', 'category' => 'fitness', 'keywords' => ['체어룸', '체어']],
         ];
 
         foreach ($programs as $program) {
@@ -46,12 +47,12 @@ class ResortBingoSeeder extends Seeder
             [0, 0, '요가 5회', 'program_count', ['program_slug' => 'yoga', 'min_count' => 5]],
             [0, 1, '필라테스 5회', 'program_count', ['program_slug' => 'pilates', 'min_count' => 5]],
             [0, 2, '리포머 3회', 'program_count', ['program_slug' => 'reformer', 'min_count' => 3]],
-            [1, 0, '배럴 3회', 'program_count', ['program_slug' => 'barrel', 'min_count' => 3]],
+            [1, 0, '바렐 3회', 'program_count', ['program_slug' => 'barrel', 'min_count' => 3]],
             [1, 1, 'OPEN', 'free', []],
             [1, 2, '총 10회', 'total_attendance', ['min_count' => 10]],
             [2, 0, '총 5회', 'total_attendance', ['min_count' => 5]],
-            [2, 1, '리포머 1회', 'program_count', ['program_slug' => 'reformer', 'min_count' => 1]],
-            [2, 2, '배럴 1회', 'program_count', ['program_slug' => 'barrel', 'min_count' => 1]],
+            [2, 1, '체어 3회', 'program_count', ['program_slug' => 'chair', 'min_count' => 3]],
+            [2, 2, '리포머 1회', 'program_count', ['program_slug' => 'reformer', 'min_count' => 1]],
         ];
 
         foreach ($cells as [$row, $col, $label, $type, $config]) {

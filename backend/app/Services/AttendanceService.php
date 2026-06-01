@@ -8,6 +8,7 @@ use App\Models\Member;
 use App\Models\Program;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 class AttendanceService
 {
@@ -29,15 +30,25 @@ class AttendanceService
 
             $analysis = $this->analyzer->analyze($file);
 
+            $verified = (bool) ($analysis['verified'] ?? false);
+            $reason = $analysis['reason'] ?? null;
+
             $capture->update([
                 'raw_text' => $analysis['raw_text'] ?? null,
-                'status' => 'completed',
+                'status' => $verified ? 'completed' : 'rejected',
                 'analyzed_at' => now(),
             ]);
 
+            if (! $verified) {
+                throw new RuntimeException($reason ?? '출석 인증에 실패했습니다.');
+            }
+
             $matched = [];
             foreach ($analysis['matched_programs'] ?? [] as $item) {
-                $program = Program::query()->find($item['program_id'] ?? null);
+                $program = Program::query()
+                    ->where('slug', $item['program_slug'] ?? '')
+                    ->first();
+
                 if (! $program) {
                     continue;
                 }
@@ -54,6 +65,8 @@ class AttendanceService
                     'program_id' => $program->id,
                     'name' => $program->name,
                     'confidence' => $item['confidence'] ?? 0,
+                    'session_date' => $analysis['session_date'] ?? null,
+                    'room_text' => $analysis['room_text'] ?? null,
                 ];
             }
 
@@ -62,6 +75,9 @@ class AttendanceService
             return [
                 'capture_id' => $capture->id,
                 'raw_text' => $capture->raw_text,
+                'verified' => true,
+                'session_date' => $analysis['session_date'] ?? null,
+                'room_text' => $analysis['room_text'] ?? null,
                 'matched_programs' => $matched,
                 'bingo' => $bingo,
             ];

@@ -1,3 +1,4 @@
+{{-- Laravel 기본 환영 페이지입니다. 현재 리조트 빙고 흐름에서는 사용하지 않습니다. --}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>

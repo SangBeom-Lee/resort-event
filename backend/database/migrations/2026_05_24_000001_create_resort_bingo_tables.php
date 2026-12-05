@@ -4,8 +4,16 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * 리조트 빙고의 핵심 테이블을 처음 생성합니다.
+ */
 return new class extends Migration
 {
+    /**
+     * 회원, 프로그램, 캡처, 출석 기록, 빙고 칸, 회원별 진행 테이블을 만듭니다.
+     *
+     * @return void
+     */
     public function up(): void
     {
         Schema::create('members', function (Blueprint $table) {
@@ -68,6 +76,11 @@ return new class extends Migration
         });
     }
 
+    /**
+     * 생성한 리조트 빙고 테이블을 의존성 역순으로 제거합니다.
+     *
+     * @return void
+     */
     public function down(): void
     {
         Schema::dropIfExists('member_bingo_progress');

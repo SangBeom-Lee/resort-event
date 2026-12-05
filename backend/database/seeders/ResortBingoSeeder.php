@@ -8,8 +8,16 @@ use App\Models\MemberBingoProgress;
 use App\Models\Program;
 use Illuminate\Database\Seeder;
 
+/**
+ * 데모 회원, 프로그램 목록, 3x3 빙고판 조건을 초기화합니다.
+ */
 class ResortBingoSeeder extends Seeder
 {
+    /**
+     * 프로그램/회원 데이터를 갱신하고 빙고 칸 정의를 다시 생성합니다.
+     *
+     * @return void
+     */
     public function run(): void
     {
         $programs = [

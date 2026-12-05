@@ -9,10 +9,19 @@ use App\Models\MemberBingoProgress;
 use App\Models\Program;
 use Illuminate\Support\Collection;
 
+/**
+ * 회원의 출석 기록을 읽어 빙고 칸 완료 여부와 완성 라인을 계산합니다.
+ */
 class BingoEvaluator
 {
     private const GRID_SIZE = 3;
 
+    /**
+     * 현재 회원의 빙고 상태를 평가하고 새로 완료된 칸을 저장합니다.
+     *
+     * @param Member $member
+     * @return array
+     */
     public function evaluate(Member $member): array
     {
         $records = $member->attendanceRecords()
@@ -59,6 +68,13 @@ class BingoEvaluator
         ];
     }
 
+    /**
+     * 빙고 칸의 condition_type과 condition_config에 따라 완료 여부를 판단합니다.
+     *
+     * @param BingoCell $cell
+     * @param Collection $records
+     * @return bool
+     */
     private function isSatisfied(BingoCell $cell, Collection $records): bool
     {
         $config = $cell->condition_config ?? [];
@@ -81,11 +97,25 @@ class BingoEvaluator
         };
     }
 
+    /**
+     * 특정 프로그램을 1회 이상 출석했는지 확인합니다.
+     *
+     * @param Collection $records
+     * @param string $slug
+     * @return bool
+     */
     private function hasProgram(Collection $records, string $slug): bool
     {
         return $this->programCount($records, $slug) >= 1;
     }
 
+    /**
+     * 특정 프로그램 slug에 해당하는 출석 횟수를 계산합니다.
+     *
+     * @param Collection $records
+     * @param string $slug
+     * @return int
+     */
     private function programCount(Collection $records, string $slug): int
     {
         if ($slug === '') {
@@ -101,6 +131,13 @@ class BingoEvaluator
         return $records->where('program_id', $programId)->count();
     }
 
+    /**
+     * 여러 프로그램 slug의 출석 횟수를 합산합니다.
+     *
+     * @param Collection $records
+     * @param array $slugs
+     * @return int
+     */
     private function programsCountSum(Collection $records, array $slugs): int
     {
         $programIds = Program::query()->whereIn('slug', $slugs)->pluck('id');
@@ -108,6 +145,13 @@ class BingoEvaluator
         return $records->whereIn('program_id', $programIds)->count();
     }
 
+    /**
+     * 지정된 프로그램들을 각각 최소 1회씩 출석했는지 확인합니다.
+     *
+     * @param Collection $records
+     * @param array $slugs
+     * @return bool
+     */
     private function programsEach(Collection $records, array $slugs): bool
     {
         if ($slugs === []) {
@@ -123,6 +167,13 @@ class BingoEvaluator
         return true;
     }
 
+    /**
+     * 특정 카테고리에서 서로 다른 프로그램을 몇 개 출석했는지 계산합니다.
+     *
+     * @param Collection $records
+     * @param string $category
+     * @return int
+     */
     private function categoryCount(Collection $records, string $category): int
     {
         return $records
@@ -131,6 +182,13 @@ class BingoEvaluator
             ->count();
     }
 
+    /**
+     * 여러 카테고리를 각각 최소 1개 이상 충족했는지 확인합니다.
+     *
+     * @param Collection $records
+     * @param array $categories
+     * @return bool
+     */
     private function hasCombo(Collection $records, array $categories): bool
     {
         foreach ($categories as $category) {
@@ -142,6 +200,12 @@ class BingoEvaluator
         return count($categories) > 0;
     }
 
+    /**
+     * 화면 표시용으로 프로그램별 출석 횟수와 최고 신뢰도를 요약합니다.
+     *
+     * @param Collection $records
+     * @return array
+     */
     private function summarizeAttendance(Collection $records): array
     {
         return $records
@@ -162,6 +226,12 @@ class BingoEvaluator
             ->all();
     }
 
+    /**
+     * 3x3 빙고판에서 완성된 가로/세로/대각선 라인을 찾습니다.
+     *
+     * @param Collection $cells
+     * @return array
+     */
     private function detectLines(Collection $cells): array
     {
         $size = self::GRID_SIZE;
@@ -199,6 +269,13 @@ class BingoEvaluator
         return $lines;
     }
 
+    /**
+     * 한 줄의 모든 칸이 완료됐는지 확인합니다.
+     *
+     * @param array $line
+     * @param int $size
+     * @return bool
+     */
     private function lineComplete(array $line, int $size): bool
     {
         return count($line) === $size && ! in_array(false, $line, true);

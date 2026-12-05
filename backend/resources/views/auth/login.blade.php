@@ -1,3 +1,4 @@
+{{-- 이름과 회원번호로 member 세션을 시작하는 로그인 화면입니다. --}}
 @extends('layouts.app')
 
 @section('title', '로그인 · 리조트 빙고')

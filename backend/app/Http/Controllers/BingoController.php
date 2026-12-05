@@ -9,8 +9,18 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
+/**
+ * 회원의 빙고판 조회와 캡처 업로드 요청을 처리합니다.
+ */
 class BingoController extends Controller
 {
+    /**
+     * 현재 회원의 빙고 상태와 최근 업로드 내역을 화면에 전달합니다.
+     *
+     * @param Request $request
+     * @param BingoEvaluator $evaluator
+     * @return View
+     */
     public function index(Request $request, BingoEvaluator $evaluator): View
     {
         $member = $request->attributes->get('member');
@@ -29,6 +39,13 @@ class BingoController extends Controller
         ]);
     }
 
+    /**
+     * 업로드된 캡처 이미지를 검증하고 출석/빙고 갱신 결과를 반환합니다.
+     *
+     * @param Request $request
+     * @param AttendanceService $attendance
+     * @return RedirectResponse
+     */
     public function upload(Request $request, AttendanceService $attendance): RedirectResponse
     {
         $validated = $request->validate([

@@ -1,3 +1,5 @@
+"""캡처 이미지에서 출석 여부, 예약 날짜, 수업장소를 OCR로 분석하는 FastAPI 서비스."""
+
 import json
 import os
 import re
@@ -25,6 +27,12 @@ _easyocr_reader = None
 
 
 def load_programs() -> list[dict]:
+    """
+    프로그램 slug와 장소 키워드 매칭 정보를 JSON 파일에서 읽습니다.
+
+    Returns:
+        list[dict]: 프로그램 매칭 정보 목록
+    """
     if not PROGRAMS_PATH.exists():
         return []
     with PROGRAMS_PATH.open(encoding="utf-8") as f:
@@ -32,10 +40,25 @@ def load_programs() -> list[dict]:
 
 
 def normalize_text(text: str) -> str:
+    """
+    OCR 비교를 쉽게 하려고 공백을 제거하고 소문자로 정규화합니다.
+
+    Args:
+        text: OCR 원문 또는 비교할 텍스트
+
+    Returns:
+        str: 정규화된 텍스트
+    """
     return re.sub(r"\s+", "", text.lower())
 
 
 def get_easyocr_reader():
+    """
+    필요할 때 한 번만 EasyOCR reader를 생성해 재사용합니다.
+
+    Returns:
+        easyocr.Reader: 한국어 OCR reader
+    """
     global _easyocr_reader
     if _easyocr_reader is None:
         import easyocr
@@ -46,6 +69,15 @@ def get_easyocr_reader():
 
 
 def preprocess_image(image: Image.Image) -> Image.Image:
+    """
+    Tesseract가 읽기 쉽도록 이미지 크기, 흑백, 대비, 선명도를 보정합니다.
+
+    Args:
+        image: 업로드된 원본 이미지
+
+    Returns:
+        Image.Image: OCR에 사용할 전처리 이미지
+    """
     if image.mode not in ("RGB", "L"):
         image = image.convert("RGB")
 
@@ -65,6 +97,15 @@ def preprocess_image(image: Image.Image) -> Image.Image:
 
 
 def extract_text_tesseract(image: Image.Image) -> str:
+    """
+    여러 PSM 모드로 Tesseract OCR을 실행해 텍스트 후보를 모읍니다.
+
+    Args:
+        image: 업로드된 원본 이미지
+
+    Returns:
+        str: Tesseract가 추출한 텍스트
+    """
     processed = preprocess_image(image)
     chunks: list[str] = []
 
@@ -81,7 +122,15 @@ def extract_text_tesseract(image: Image.Image) -> str:
 
 
 def extract_text_tesseract_data(image: Image.Image) -> str:
-    """단어 단위 OCR로 작은 글씨(출석 배지) 보완."""
+    """
+    단어 단위 OCR로 작은 글씨(출석 배지)를 보완합니다.
+
+    Args:
+        image: 업로드된 원본 이미지
+
+    Returns:
+        str: 신뢰도 기준을 통과한 단어 텍스트
+    """
     big = image.convert("RGB")
     width, height = big.size
     if width < 1600:
@@ -110,7 +159,15 @@ def extract_text_tesseract_data(image: Image.Image) -> str:
 
 
 def extract_text_easyocr(image: Image.Image) -> str:
-    """Tesseract가 놓치는 배지 글자 보완 (충석 → 출석 등)."""
+    """
+    Tesseract가 놓치는 배지 글자를 EasyOCR로 보완합니다.
+
+    Args:
+        image: 업로드된 원본 이미지
+
+    Returns:
+        str: EasyOCR이 추출한 텍스트
+    """
     reader = get_easyocr_reader()
     results = reader.readtext(np.array(image.convert("RGB")))
 
@@ -118,6 +175,15 @@ def extract_text_easyocr(image: Image.Image) -> str:
 
 
 def extract_text(image_bytes: bytes) -> str:
+    """
+    이미지 바이트에서 OCR 텍스트를 추출하고 필요하면 EasyOCR로 보완합니다.
+
+    Args:
+        image_bytes: 업로드 이미지의 바이트 데이터
+
+    Returns:
+        str: 분석에 사용할 전체 OCR 텍스트
+    """
     image = Image.open(BytesIO(image_bytes))
     tesseract_text = extract_text_tesseract(image)
     word_text = extract_text_tesseract_data(image)
@@ -137,6 +203,15 @@ def extract_text(image_bytes: bytes) -> str:
 
 
 def has_attendance_mark(text: str) -> bool:
+    """
+    OCR 텍스트 안에 출석 배지로 볼 수 있는 표현이 있는지 확인합니다.
+
+    Args:
+        text: OCR로 추출한 전체 텍스트
+
+    Returns:
+        bool: 출석 표현을 찾으면 true
+    """
     compact = normalize_text(text)
 
     if "출석" in compact or "충석" in compact:
@@ -158,6 +233,15 @@ def has_attendance_mark(text: str) -> bool:
 
 
 def extract_session_date(text: str) -> str | None:
+    """
+    OCR 텍스트에서 예약 날짜를 YYYY-MM-DD 형식으로 추출합니다.
+
+    Args:
+        text: OCR로 추출한 전체 텍스트
+
+    Returns:
+        str | None: 찾은 예약 날짜 또는 None
+    """
     for line in text.splitlines():
         if "예약날짜" in line or "날짜" in line:
             match = DATE_PATTERN.search(line)
@@ -174,6 +258,15 @@ def extract_session_date(text: str) -> str | None:
 
 
 def extract_room_text(lines: list[str]) -> str:
+    """
+    OCR 라인 목록에서 수업장소로 보이는 텍스트를 찾습니다.
+
+    Args:
+        lines: OCR 원문을 줄 단위로 나눈 목록
+
+    Returns:
+        str: 수업장소 후보 텍스트
+    """
     for index, line in enumerate(lines):
         if "수업장소" in line:
             same_line = re.sub(r".*수업장소\s*", "", line).strip()
@@ -192,6 +285,16 @@ def extract_room_text(lines: list[str]) -> str:
 
 
 def match_program_from_room(room_text: str, programs: list[dict]) -> dict | None:
+    """
+    수업장소 텍스트를 프로그램별 장소 키워드와 fuzzy matching합니다.
+
+    Args:
+        room_text: OCR에서 추출한 수업장소 텍스트
+        programs: 프로그램 slug와 장소 키워드 목록
+
+    Returns:
+        dict | None: 가장 잘 맞는 프로그램 정보 또는 None
+    """
     if not room_text:
         return None
 
@@ -227,6 +330,16 @@ def match_program_from_room(room_text: str, programs: list[dict]) -> dict | None
 
 
 def analyze_schedule(text: str, programs: list[dict]) -> dict:
+    """
+    OCR 원문을 출석 인증 결과와 프로그램 매칭 결과로 변환합니다.
+
+    Args:
+        text: OCR로 추출한 전체 텍스트
+        programs: 프로그램 slug와 장소 키워드 목록
+
+    Returns:
+        dict: Laravel에 반환할 분석 결과
+    """
     lines = [line.strip() for line in text.splitlines() if line.strip()]
 
     if not has_attendance_mark(text):
@@ -277,11 +390,26 @@ def analyze_schedule(text: str, programs: list[dict]) -> dict:
 
 @app.get("/health")
 def health():
+    """
+    컨테이너와 분석 API가 살아 있는지 확인하는 상태 체크입니다.
+
+    Returns:
+        dict: API 상태 정보
+    """
     return {"status": "ok"}
 
 
 @app.post("/analyze")
 async def analyze(file: UploadFile = File(...)):
+    """
+    업로드 이미지를 분석하고 Laravel이 저장할 수 있는 JSON 결과를 반환합니다.
+
+    Args:
+        file: 사용자가 업로드한 캡처 이미지
+
+    Returns:
+        dict: OCR 원문, 인증 여부, 날짜, 장소, 매칭 프로그램 정보
+    """
     if not file.content_type or not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="이미지 파일만 업로드할 수 있습니다.")
 

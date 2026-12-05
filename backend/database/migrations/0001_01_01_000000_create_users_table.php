@@ -4,10 +4,15 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Laravel 기본 사용자/비밀번호 재설정/세션 테이블을 생성합니다.
+ */
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * 기본 인증 관련 테이블과 database 세션 테이블을 만듭니다.
+     *
+     * @return void
      */
     public function up(): void
     {
@@ -38,7 +43,9 @@ return new class extends Migration
     }
 
     /**
-     * Reverse the migrations.
+     * 기본 인증 관련 테이블과 세션 테이블을 제거합니다.
+     *
+     * @return void
      */
     public function down(): void
     {

@@ -1,3 +1,4 @@
+{{-- 리조트 빙고 화면들이 공유하는 기본 HTML 레이아웃과 공통 스타일입니다. --}}
 <!DOCTYPE html>
 <html lang="ko">
 <head>

@@ -8,17 +8,19 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
+ * 테스트용 Laravel 기본 User 모델 데이터를 생성합니다.
+ *
  * @extends Factory<User>
  */
 class UserFactory extends Factory
 {
     /**
-     * The current password being used by the factory.
+     * 테스트 User들이 공유할 기본 비밀번호 해시입니다.
      */
     protected static ?string $password;
 
     /**
-     * Define the model's default state.
+     * 테스트 User의 기본 필드 값을 정의합니다.
      *
      * @return array<string, mixed>
      */
@@ -34,7 +36,9 @@ class UserFactory extends Factory
     }
 
     /**
-     * Indicate that the model's email address should be unverified.
+     * 이메일 미인증 상태의 테스트 User를 만들 때 사용합니다.
+     *
+     * @return static
      */
     public function unverified(): static
     {

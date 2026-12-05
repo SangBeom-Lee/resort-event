@@ -1,3 +1,4 @@
+{{-- 회원별 빙고 상태, 출석 요약, 캡처 업로드 폼을 보여주는 메인 화면입니다. --}}
 @extends('layouts.app')
 
 @section('title', '빙고 · '.$member->name)

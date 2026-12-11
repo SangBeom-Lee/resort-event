@@ -63,7 +63,10 @@ def get_easyocr_reader():
     if _easyocr_reader is None:
         import easyocr
 
-        _easyocr_reader = easyocr.Reader(["ko"], gpu=False, verbose=False)
+        # ARM64 환경에서 양자화 RNN 연산의 Illegal instruction 오류를 방지합니다.
+        _easyocr_reader = easyocr.Reader(
+            ["ko"], gpu=False, verbose=False, quantize=False
+        )
 
     return _easyocr_reader
 
